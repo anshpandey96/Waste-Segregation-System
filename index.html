@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoGrid — Smart Waste Management</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-mark">EG</span>
+        <span class="logo-text">EcoGrid</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-section="dashboard" onclick="showSection('dashboard', this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" data-section="segregation" onclick="showSection('segregation', this)">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span>Segregation Guide</span>
+        </a>
+        <a class="nav-item" data-section="priority" onclick="showSection('priority', this)">
+          <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Collection Priority</span>
+        </a>
+        <a class="nav-item" data-section="statistics" onclick="showSection('statistics', this)">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Statistics</span>
+        </a>
+        <a class="nav-item" data-section="impact" onclick="showSection('impact', this)">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Community Impact</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="campus-label">Campus Zone A</span>
+        <span class="system-status">System Online</span>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+
+      <header class="topbar">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1 id="section-title">Bin Monitoring</h1>
+          <span id="section-sub">Live status across all collection points</span>
+        </div>
+        <div class="topbar-right">
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            LIVE
+          </div>
+          <div class="time-display" id="clock"></div>
+        </div>
+      </header>
+
+      <div id="alert-bar" class="alert-bar hidden"></div>
+
+      <main class="content">
+
+        <section id="section-dashboard" class="section active">
+          <div class="bins-grid" id="bins-grid"></div>
+        </section>
+
+        <section id="section-segregation" class="section">
+          <div class="seg-card">
+            <div class="seg-header">
+              <h2>What are you disposing?</h2>
+              <p>Select an item to find the correct bin and reduce contamination.</p>
+            </div>
+            <div class="seg-tool">
+              <div class="select-wrap">
+                <select id="waste-select" onchange="identifyWaste()">
+                  <option value="">-- Select a waste item --</option>
+                  <option value="plastic_bottle">Plastic Bottle</option>
+                  <option value="food_waste">Food Waste / Leftovers</option>
+                  <option value="newspaper">Newspaper</option>
+                  <option value="aluminum_can">Aluminum Can</option>
+                  <option value="battery">Battery</option>
+                  <option value="cardboard">Cardboard Box</option>
+                  <option value="fruit_peel">Fruit Peel</option>
+                  <option value="old_phone">Old Phone / Tablet</option>
+                  <option value="glass_bottle">Glass Bottle</option>
+                  <option value="plastic_bag">Plastic Bag</option>
+                  <option value="coffee_grounds">Coffee Grounds</option>
+                  <option value="tin_can">Tin Can</option>
+                  <option value="broken_electronics">Broken Electronics</option>
+                  <option value="office_paper">Office Paper</option>
+                  <option value="vegetable_scraps">Vegetable Scraps</option>
+                </select>
+              </div>
+              <div id="seg-result" class="seg-result hidden">
+                <div class="result-bin-icon" id="result-icon"></div>
+                <div class="result-details">
+                  <div class="result-bin-name" id="result-bin-name"></div>
+                  <div class="result-explanation" id="result-explanation"></div>
+                </div>
+              </div>
+            </div>
+            <div class="seg-all-bins">
+              <h3>Quick Reference Guide</h3>
+              <div class="bin-reference-grid" id="bin-reference-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="section-priority" class="section">
+          <div class="priority-layout">
+            <div class="priority-main">
+              <div class="priority-header-block">
+                <h2>Collection Priority Queue</h2>
+                <p>Bins are ranked by fill level. Dispatch collectors to urgent locations first.</p>
+                <button class="refresh-btn" onclick="refreshPriority()">Recalculate</button>
+              </div>
+              <div class="priority-list" id="priority-list"></div>
+            </div>
+            <div class="priority-summary">
+              <div class="ps-card">
+                <div class="ps-label">Requiring Attention</div>
+                <div class="ps-value" id="ps-urgent">0</div>
+              </div>
+              <div class="ps-card">
+                <div class="ps-label">Warning Level</div>
+                <div class="ps-value warning" id="ps-warning">0</div>
+              </div>
+              <div class="ps-card">
+                <div class="ps-label">Normal Level</div>
+                <div class="ps-value ok" id="ps-normal">0</div>
+              </div>
+              <div class="ps-card dispatch">
+                <div class="ps-label">Estimated Collection Time</div>
+                <div class="ps-value" id="ps-time">--</div>
+                <div class="ps-sub">from now</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="section-statistics" class="section">
+          <div class="stats-grid">
+            <div class="stat-big-card">
+              <div class="sbc-label">Total Waste Collected Today</div>
+              <div class="sbc-value" id="stat-total">0 kg</div>
+              <div class="sbc-bar-wrap">
+                <div class="sbc-bar" id="stat-total-bar"></div>
+              </div>
+            </div>
+            <div class="stat-big-card green">
+              <div class="sbc-label">Recyclable Waste</div>
+              <div class="sbc-value" id="stat-recycle">0 kg</div>
+              <div class="sbc-bar-wrap">
+                <div class="sbc-bar green" id="stat-recycle-bar"></div>
+              </div>
+            </div>
+            <div class="stat-big-card amber">
+              <div class="sbc-label">Organic Waste</div>
+              <div class="sbc-value" id="stat-organic">0 kg</div>
+              <div class="sbc-bar-wrap">
+                <div class="sbc-bar amber" id="stat-organic-bar"></div>
+              </div>
+            </div>
+            <div class="stat-big-card red">
+              <div class="sbc-label">Landfill Waste</div>
+              <div class="sbc-value" id="stat-landfill">0 kg</div>
+              <div class="sbc-bar-wrap">
+                <div class="sbc-bar red" id="stat-landfill-bar"></div>
+              </div>
+            </div>
+          </div>
+          <div class="charts-row">
+            <div class="chart-card wide">
+              <div class="chart-card-title">Weekly Collection Trend (kg)</div>
+              <canvas id="trendChart"></canvas>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-title">Waste Type Breakdown</div>
+              <canvas id="pieChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section id="section-impact" class="section">
+          <div class="impact-hero">
+            <div class="impact-hero-text">
+              <h2>Community Environmental Impact</h2>
+              <p>Every bin correctly sorted makes a measurable difference. Here is what our campus has achieved today.</p>
+            </div>
+          </div>
+          <div class="impact-metrics" id="impact-metrics"></div>
+          <div class="impact-leaderboard">
+            <h3>Top Contributing Zones</h3>
+            <div class="leaderboard-list" id="leaderboard-list"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
